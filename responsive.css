@@ -1,0 +1,234 @@
+/* --- UNIVERSAL RESPONSIVENESS OVERRIDES --- */
+
+/* 1. Fix for Large Screens (Prevents content from getting too wide) */
+@media (min-width: 2000px) {
+    section, nav, footer {
+        padding-left: 15% !important;
+        padding-right: 15% !important;
+    }
+}
+
+/* 2. Tablet & Small Laptops */
+@media (max-width: 1100px) {
+    :root {
+        --section-padding: 100px 5%;
+    }
+    
+    section { padding: var(--section-padding); }
+    
+    .topology-container {
+        grid-template-columns: 1fr; /* Stack map on top of text */
+        gap: 40px;
+    }
+
+    .intel-grid {
+        grid-template-columns: repeat(2, 1fr); /* 2 columns instead of 3 */
+    }
+
+    .hero-title { font-size: 5rem; }
+}
+
+/* 3. Mobile Devices (Phones & Tablets Portrait) */
+@media (max-width: 768px) {
+    /* Hide custom cursor on touch devices (it feels laggy on mobile) */
+    #cursor, #cursor-follower { display: none !important; }
+    * { cursor: auto !important; }
+
+    /* Nav Adjustment */
+    nav {
+        height: 80px;
+        padding: 0 20px;
+    }
+    
+    .world-clocks { display: none; } /* Clocks take too much space on mobile */
+    
+    .nav-menu {
+        gap: 15px;
+    }
+    
+    .nav-item {
+        font-size: 0.55rem;
+        letter-spacing: 1px;
+    }
+
+    /* Hero Section */
+    .hero {
+        text-align: center;
+        padding: 0 20px;
+    }
+
+    .hero-title {
+        font-size: 3.2rem;
+        line-height: 1.1;
+    }
+    
+    .hero-title span {
+        letter-spacing: 5px;
+        font-size: 0.6rem;
+    }
+
+    /* Grids to Single Column */
+    .grid-container, 
+    .intel-grid, 
+    .topology-grid, 
+    .dual-column {
+        grid-template-columns: 1fr !important;
+        gap: 20px;
+    }
+
+    /* Data Ledger (2x2 Grid instead of 4 columns) */
+    .data-ledger {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 40px 0;
+    }
+    
+    .data-point {
+        border-right: none;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+        padding: 20px 0;
+    }
+    
+    .data-value {
+        font-size: 2.2rem;
+    }
+
+    /* Forms */
+    .dual-column {
+        gap: 60px;
+    }
+    
+    .section-title {
+        font-size: 2.8rem;
+    }
+
+    /* Topology Map Height Fix */
+    .viz-box {
+        padding: 20px;
+        height: 300px;
+    }
+    
+    .network-svg {
+        height: 100%;
+    }
+
+    /* Table Responsiveness */
+    .registry-section {
+        overflow-x: auto; /* Allow table to scroll sideways on small screens */
+    }
+    
+    .registry-table {
+        min-width: 600px;
+    }
+
+    footer {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+    }
+}
+
+/* 4. Small Phones Fix */
+@media (max-width: 480px) {
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    
+    .intel-card, .card, .layer-card {
+        padding: 30px 20px;
+    }
+    
+    .btn-submit {
+        padding: 20px;
+        font-size: 0.6rem;
+    }
+}
+/* --- RESPONSIVE NAVBAR OVERRIDES --- */
+
+/* Medium Screens (Laptops/Tablets) */
+@media (max-width: 1100px) {
+    nav {
+        padding: 0 3%; /* Slightly less side padding */
+        height: 80px;
+    }
+    
+    .nav-menu {
+        gap: 25px; /* Bring menu items closer */
+    }
+
+    .world-clocks {
+        gap: 15px;
+        font-size: 0.5rem; /* Shrink clocks slightly */
+    }
+}
+
+/* Tablet & Large Phones */
+@media (max-width: 900px) {
+    .world-clocks {
+        display: none; /* Hide clocks to make room for menu and logo */
+    }
+    
+    nav {
+        height: 70px;
+    }
+
+    .logo {
+        letter-spacing: 4px; /* Slightly tighter logo */
+        font-size: 0.65rem;
+    }
+}
+
+/* Small Mobile Devices */
+@media (max-width: 600px) {
+    nav {
+        padding: 0 15px;
+        height: 60px;
+        background: rgba(5, 7, 10, 0.98); /* Solidify background for readability */
+    }
+
+    .logo-box {
+        gap: 8px; /* Move pulse closer to text */
+    }
+
+    .logo {
+        letter-spacing: 2px;
+        font-size: 0.6rem;
+    }
+
+    .nav-menu {
+        gap: 12px; /* Tighten menu for small screens */
+    }
+
+    .nav-item {
+        font-size: 0.5rem; /* Tiny but sharp menu text */
+        letter-spacing: 1px;
+    }
+
+    .nav-cta {
+        padding: 6px 12px; /* Smaller button */
+        font-size: 0.5rem;
+        border-width: 0.5px;
+    }
+
+    /* Adjust the scrolled state for mobile */
+    nav.scrolled {
+        height: 60px;
+    }
+}
+
+/* Very Small Screen Fix (iPhone SE etc) */
+@media (max-width: 380px) {
+    .nav-item:not(.nav-cta) {
+        display: none; /* Hide links like "Intelligence", leave only the CTA button */
+    }
+    
+    .nav-menu {
+        justify-content: flex-end;
+    }
+}
+.logo-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 20px;
+    width: 12px;
+}

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sajura | Global Intelligence & Asset Orchestration</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,600&family=Inter:wght@100;200;300;400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cobalt: #05070a;
+            --slate: #0d121d;
+            --gold: #c5a059;
+            --gold-muted: #8e7341;
+            --gold-soft: rgba(197, 160, 89, 0.1);
+            --text: #f4f4f4;
+            --text-dim: #94a3b8;
+            --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+            --accent-green: #00ff88;
+        }
+
+        /* CHANGED: Restored default cursor and added pointer for links */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        a, button, .intel-card, .layer-card, .logo-box, .partner-logo { cursor: pointer; }
+        
+        body { 
+            background-color: var(--cobalt); 
+            color: var(--text); 
+            font-family: 'Inter', sans-serif; 
+            overflow-x: hidden;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- BACKGROUND & OVERLAYS --- */
+        #neural-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; opacity: 0.4; }
+        .bg-grid { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: linear-gradient(rgba(179, 142, 68, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(179, 142, 68, 0.03) 1px, transparent 1px); background-size: 80px 80px; z-index: -1; }
+        body::before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: url('https://grainy-gradients.vercel.app/noise.svg'); opacity: 0.04; pointer-events: none; z-index: 9999; }
+
+        /* --- UI ELEMENTS --- */
+        #progress-container { position: fixed; top: 0; left: 0; width: 100%; height: 2px; background: rgba(255,255,255,0.05); z-index: 10001; }
+        #progress-bar { width: 0%; height: 100%; background: var(--gold); transition: width 0.1s; }
+        
+        .sys-diag { position: fixed; bottom: 40px; left: 20px; font-family: 'Space Mono', monospace; font-size: 10px; color: var(--gold-muted); z-index: 1000; pointer-events: none; text-transform: uppercase; line-height: 1.2; }
+
+        /* --- NAVIGATION --- */
+        nav { position: fixed; top: 0; width: 100%; height: 100px; display: flex; align-items: center; justify-content: space-between; padding: 0 5%; z-index: 1000; transition: 0.5s var(--ease-out-expo); }
+        nav.scrolled { background: rgba(5, 7, 10, 0.95); backdrop-filter: blur(30px); height: 70px; border-bottom: 1px solid rgba(197, 160, 89, 0.1); }
+        
+        .logo-box { display: flex; align-items: center; gap: 15px; text-decoration: none; }
+        /* NEW: Image Logo Styling */
+        .brand-logo-img {
+            height: 40px;
+            width: auto;
+            transition: 0.5s var(--ease-out-expo);
+            filter: drop-shadow(0 0 10px rgba(255, 253, 251, 0.733));
+        }
+        nav.scrolled .brand-logo-img { height: 30px; }
+        .logo-box:hover .brand-logo-img {
+            filter: drop-shadow(0 0 15px rgba(197, 160, 89, 0.5));
+            transform: scale(1.05);
+        }
+
+        .status-pulse { width: 6px; height: 6px; background: var(--accent-green); border-radius: 50%; box-shadow: 0 0 10px var(--accent-green); animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        
+        .nav-menu { display: flex; gap: 40px; align-items: center; }
+        .nav-item { text-decoration: none; color: var(--text-dim); font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase; transition: 0.3s; }
+        .nav-item:hover { color: #fff; }
+        .nav-cta { color: var(--gold); border: 1px solid var(--gold); padding: 10px 20px; font-size: 0.6rem; background: rgba(197, 160, 89, 0.05); }
+        .world-clocks { display: flex; gap: 20px; font-size: 0.55rem; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; border-left: 1px solid rgba(255,255,255,0.1); padding-left: 20px; }
+        .world-clocks span b { color: var(--gold); font-weight: 400; }
+
+        /* --- HERO --- */
+        .hero { height: 100vh; width: 100%; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+        .hero-bg { position: absolute; top: 0; left: 0; width: 100%; height: 130%; background: linear-gradient(rgba(5,7,10,0.85), rgba(5,7,10,0.6)), url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=2070'); background-size: cover; background-position: center; filter: grayscale(100%) contrast(110%); z-index: -1; }
+        .hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 10vw, 8.5rem); line-height: 0.85; margin-bottom: 40px; font-weight: 300; text-align: center; }
+        .hero-title span { display: block; font-family: 'Inter'; font-weight: 200; font-size: 0.8rem; letter-spacing: 15px; color: var(--gold); margin-bottom: 25px; text-transform: uppercase; }
+
+        /* --- SECTIONS COMMON --- */
+        section { padding: 160px 10%; position: relative; z-index: 2; }
+        .reveal { opacity: 0; transform: translateY(40px); transition: 1.2s var(--ease-out-expo); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .section-tag { color: var(--gold); font-size: 0.7rem; letter-spacing: 5px; margin-bottom: 20px; text-transform: uppercase; display: block; font-weight: 600; }
+        .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.5rem, 5vw, 4.5rem); font-style: italic; font-weight: 300; margin-bottom: 60px; line-height: 1.1; }
+
+        /* --- INTELLIGENCE HUB --- */
+        #intelligence-hub { background: #06080c; border-top: 1px solid rgba(197, 160, 89, 0.1); }
+        .intel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(197, 160, 89, 0.1); border: 1px solid rgba(197, 160, 89, 0.1); }
+        .intel-card { background: var(--cobalt); padding: 60px; transition: 0.5s var(--ease-out-expo); }
+        .intel-card:hover { background: #0c0f16; }
+        .intel-card h4 { font-family: 'Cormorant Garamond'; font-size: 1.8rem; color: var(--gold); margin-bottom: 20px; }
+        .intel-card p { font-size: 0.85rem; color: var(--text-dim); line-height: 1.8; font-weight: 200; }
+        .log-terminal { background: #020408; border: 1px solid #111; padding: 30px; font-family: 'Space Mono', monospace; font-size: 0.65rem; color: var(--accent-green); height: 300px; overflow: hidden; margin-top: 80px; position: relative; }
+
+        /* --- NEW: BEAUTIFUL LOGO ALLIANCES SECTION --- */
+        .alliance-section { padding: 100px 0; background: rgba(255,255,255,0.01); border-top: 1px solid rgba(197, 160, 89, 0.1); overflow: hidden; }
+        .alliance-title { padding-left: 10%; margin-bottom: 40px; }
+        
+        .logo-marquee { display: flex; width: 200%; animation: scroll-logos 40s linear infinite; }
+        .logo-marquee:hover { animation-play-state: paused; }
+        
+        .partner-logo { 
+            flex: 0 0 250px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+            filter: grayscale(1) brightness(0.7); 
+            opacity: 0.4; 
+            transition: all 0.6s var(--ease-out-expo); 
+        }
+        .partner-logo:hover { 
+            filter: grayscale(0) brightness(1.2); 
+            opacity: 1; 
+            transform: scale(1.1); 
+        }
+        .partner-logo svg, .partner-logo img { width: 130px; height: auto; object-fit: contain; }
+
+        @keyframes scroll-logos {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* --- TOPOLOGY --- */
+        .topology-container { display: grid; grid-template-columns: 1.2fr 1fr; gap: 60px; align-items: center; }
+        .viz-box { background: rgba(0,0,0,0.4); border: 1px solid rgba(197, 160, 89, 0.2); padding: 40px; position: relative; }
+        .viz-meta { display: flex; justify-content: space-between; font-family: 'Space Mono'; font-size: 9px; color: var(--gold-muted); margin-bottom: 20px; }
+        .network-svg { width: 100%; height: auto; }
+        .layer-card { padding: 40px; background: rgba(255,255,255,0.01); border-left: 2px solid rgba(197, 160, 89, 0.1); transition: 0.5s; margin-bottom: 20px; }
+        .layer-card:hover { background: rgba(197, 160, 89, 0.05); border-left-color: var(--gold); }
+        
+        /* Registry Table */
+        .registry-table { width: 100%; border-collapse: collapse; margin-top: 60px; font-family: 'Space Mono'; font-size: 10px; text-transform: uppercase; }
+        .registry-table th { text-align: left; padding: 20px; color: var(--gold); border-bottom: 1px solid rgba(197, 160, 89, 0.2); }
+        .registry-table td { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--text-dim); }
+
+        /* --- DATA LEDGER --- */
+        .data-ledger { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(255,255,255,0.05); margin-top: 100px; padding: 60px 0; }
+        .data-point { text-align: center; border-right: 1px solid rgba(255,255,255,0.05); }
+        .data-value { font-family: 'Cormorant Garamond'; font-size: 3.5rem; color: var(--gold); display: block; line-height: 1; }
+        .data-label { font-size: 0.6rem; letter-spacing: 3px; text-transform: uppercase; color: var(--text-dim); }
+
+        /* --- CONTACT --- */
+        .contact-metadata { margin-top: 40px; border: 1px solid rgba(255,255,255,0.05); padding: 20px; display: inline-block; font-family: 'Space Mono'; font-size: 9px; }
+        .terminal-form { display: flex; flex-direction: column; gap: 30px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .input-group { display: flex; flex-direction: column; gap: 8px; }
+        .input-group label { font-family: 'Space Mono'; font-size: 9px; color: var(--gold); letter-spacing: 2px; }
+        .input-group input, .input-group textarea { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); padding: 15px; color: #fff; font-size: 0.8rem; }
+        .btn-submit { background: var(--gold); color: #000; padding: 20px; border: none; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; position: relative; overflow: hidden; }
+        .loading-bar { position: absolute; bottom: 0; left: 0; height: 2px; background: var(--accent-green); width: 0%; transition: width 0.5s; }
+
+        /* --- TICKER --- */
+        .ticker-wrap { position: fixed; bottom: 0; width: 100%; height: 30px; background: #000; border-top: 1px solid rgba(197, 160, 89, 0.2); z-index: 1000; display: flex; align-items: center; overflow: hidden; }
+        .ticker { display: flex; white-space: nowrap; animation: ticker 60s linear infinite; }
+        .ticker-item { font-family: 'Space Mono'; font-size: 9px; color: var(--gold); padding: 0 40px; }
+        @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        /* --- RESPONSIVENESS --- */
+        @media (max-width: 1024px) {
+            .topology-container, .dual-column, .intel-grid { grid-template-columns: 1fr; }
+            .world-clocks { display: none; }
+            .data-ledger { grid-template-columns: repeat(2, 1fr); gap: 40px; }
+            .form-row { grid-template-columns: 1fr; }
+            section { padding: 100px 5%; }
+        }
+
+        footer { padding: 80px 10%; border-top: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; font-size: 0.6rem; letter-spacing: 2px; color: var(--text-dim); margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+
+    <canvas id="neural-canvas"></canvas>
+    <div id="progress-container"><div id="progress-bar"></div></div>
+    <!-- CUSTOM CURSOR ELEMENTS REMOVED -->
+    <div class="bg-grid"></div>
+
+    <div class="sys-diag">
+        SYS_PRTL: 4.2.9 // LOC: 51.5074° N<br>
+        STATUS: INTEGRITY_NOMINAL<br>
+        ENCRYPTION: ACTIVE_AES256
+    </div>
+
+    <nav id="navbar">
+        <a href="#" class="logo-box">
+            <div class="status-pulse"></div>
+            <!-- UPDATED: Brand Image Logo -->
+            <img src="sajura.png" alt="Sajura" class="brand-logo-img">
+        </a>
+        <div class="world-clocks">
+            <span>LDN <b id="clock-ldn">00:00</b></span>
+            <span>NYC <b id="clock-nyc">00:00</b></span>
+            <span>HKG <b id="clock-hkg">00:00</b></span>
+        </div>
+        <div class="nav-menu">
+            <a href="index.html" class="nav-item">home</a>
+             <a href="intelligence.html" class="nav-item">Intelligence</a>
+            <a href="topology.html" class="nav-item">Topology</a>
+            <a href="contact.html" class="nav-item nav-cta">Secure Inquiry</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content reveal active">
+            <h1 class="hero-title">
+                <span id="decrypt-text">The Cartography of Commerce</span>
+                Architecting <i>the</i> <br>Infinite Yield
+            </h1>
+            <p style="letter-spacing: 10px; font-size: 0.6rem; opacity: 0.5; text-transform: uppercase; text-align: center;">Proprietary Systems for the 0.1% Global Market Dominance</p>
+        </div>
+    </section>
+
+    <!-- INTELLIGENCE HUB -->
+    <section id="intelligence-hub">
+        <div class="reveal">
+            <span class="section-tag">Dossier / 02</span>
+            <h2 class="section-title">Global Intelligence <br>Terminal.</h2>
+        </div>
+
+        <div class="intel-grid reveal">
+            <div class="intel-card">
+                <h4>Information Asymmetry</h4>
+                <p>We leverage undisclosed high-frequency data nodes to provide our principals with a 72-hour strategic advantage over public market shifts.</p>
+            </div>
+            <div class="intel-card">
+                <h4>Neural Mapping</h4>
+                <p>Simulating consumer gravitational fields to predict the next "Apex Node" for retail expansion across 40 global mega-cities.</p>
+            </div>
+            <div class="intel-card">
+                <h4>Asset Shield</h4>
+                <p>Automated governance systems monitoring global inventory flow to prevent the dilution of luxury brand equity.</p>
+            </div>
+        </div>
+
+        <div class="log-terminal reveal" id="terminal-feed"></div>
+    </section>
+
+    <!-- NEW: STRATEGIC ALLIANCES LOGO SECTION -->
+    <section class="alliance-section reveal">
+        <div class="alliance-title">
+            <span class="section-tag">Institutional Alliances</span>
+            <h2 class="section-title" style="font-size: 2rem;">Global Partnerships.</h2>
+        </div>
+        
+        <div class="logo-marquee">
+            <!-- Set 1 -->
+            <div class="partner-logo"><img src="sajura.png" alt="Sajura Partner"></div>
+            <div class="partner-logo"><svg viewBox="0 0 200 60" fill="currentColor"><text x="0" y="40" font-family="Space Mono" font-weight="800" font-size="28" letter-spacing="4">VALEX</text></svg></div>
+            <div class="partner-logo"><svg viewBox="0 0 200 60" fill="currentColor"><circle cx="30" cy="30" r="20" fill="none" stroke="currentColor" stroke-width="2"/><text x="65" y="40" font-family="Space Mono" font-weight="800" font-size="28" letter-spacing="4">ORBIS</text></svg></div>
+            <div class="partner-logo"><svg viewBox="0 0 200 60" fill="currentColor"><path d="M10 50L30 10l20 40z" fill="none" stroke="currentColor" stroke-width="2"/><text x="70" y="40" font-family="Space Mono" font-weight="800" font-size="28" letter-spacing="4">APEX</text></svg></div>
+            <div class="partner-logo"><svg viewBox="0 0 200 60" fill="currentColor"><rect x="10" y="15" width="40" height="30" fill="none" stroke="currentColor" stroke-width="2"/><text x="70" y="40" font-family="Space Mono" font-weight="800" font-size="28" letter-spacing="4">FORUM</text></svg></div>
+            <!-- Set 2 -->
+            <div class="partner-logo"><img src="sajura.png" alt="Sajura Partner"></div>
+            <div class="partner-logo"><svg viewBox="0 0 200 60" fill="currentColor"><text x="0" y="40" font-family="Space Mono" font-weight="800" font-size="28" letter-spacing="4">VALEX</text></svg></div>
+            <div class="partner-logo"><svg viewBox="0 0 200 60" fill="currentColor"><circle cx="30" cy="30" r="20" fill="none" stroke="currentColor" stroke-width="2"/><text x="65" y="40" font-family="Space Mono" font-weight="800" font-size="28" letter-spacing="4">ORBIS</text></svg></div>
+            <div class="partner-logo"><svg viewBox="0 0 200 60" fill="currentColor"><path d="M10 50L30 10l20 40z" fill="none" stroke="currentColor" stroke-width="2"/><text x="70" y="40" font-family="Space Mono" font-weight="800" font-size="28" letter-spacing="4">APEX</text></svg></div>
+            <div class="partner-logo"><svg viewBox="0 0 200 60" fill="currentColor"><rect x="10" y="15" width="40" height="30" fill="none" stroke="currentColor" stroke-width="2"/><text x="70" y="40" font-family="Space Mono" font-weight="800" font-size="28" letter-spacing="4">FORUM</text></svg></div>
+        </div>
+    </section>
+
+    <!-- TOPOLOGY PAGE -->
+    <section id="topology">
+        <div class="reveal">
+            <span class="section-tag">Dossier / 03</span>
+            <h2 class="section-title">The Neural Stack <br>& Topology.</h2>
+        </div>
+
+        <div class="topology-container">
+            <div class="viz-box reveal">
+                <div class="viz-meta"><span>V_CORE: GLOBAL_MAP</span><span>REF: 40.7128° N</span></div>
+                <svg class="network-svg" viewBox="0 0 500 300">
+                    <circle cx="250" cy="150" r="5" fill="var(--gold)" />
+                    <circle cx="250" cy="150" r="15" fill="none" stroke="var(--gold)" stroke-width="0.5" opacity="0.5">
+                        <animate attributeName="r" from="5" to="40" dur="3s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" from="0.5" to="0" dur="3s" repeatCount="indefinite" />
+                    </circle>
+                    <path d="M250 150 L100 50 M250 150 L400 60 M250 150 L80 250 M250 150 L420 240" stroke="var(--gold)" stroke-width="0.5" stroke-dasharray="4" opacity="0.3" />
+                </svg>
+            </div>
+
+            <div class="layer-stack">
+                <div class="layer-card reveal">
+                    <span class="section-tag" style="font-size: 9px;">Layer_01</span>
+                    <h3>Spatio-Temporal Logic</h3>
+                    <p>Analyzing micro-movements of high-net-worth capital flow to identify retail nodes 18 months before market maturity.</p>
+                </div>
+                <div class="layer-card reveal">
+                    <span class="section-tag" style="font-size: 9px;">Layer_02</span>
+                    <h3>Structural Arbitrage</h3>
+                    <p>Exploiting delta gaps between physical footprint cost and digital brand halo effects across divergent tax jurisdictions.</p>
+                </div>
+            </div>
+        </div>
+
+        <table class="registry-table reveal">
+            <thead>
+                <tr><th>Designation</th><th>Jurisdiction</th><th>Function</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>NODE_001_LDN</td><td>London, UK</td><td>Allocation</td><td style="color:var(--accent-green)">ONLINE</td></tr>
+                <tr><td>NODE_007_NYC</td><td>New York, USA</td><td>Mapping</td><td style="color:var(--accent-green)">ONLINE</td></tr>
+                <tr><td>NODE_012_HKG</td><td>Hong Kong, SAR</td><td>Arbitrage</td><td style="color:var(--accent-green)">ONLINE</td></tr>
+            </tbody>
+        </table>
+
+        <div class="data-ledger reveal" id="data-ledger-trigger">
+            <div class="data-point"><span class="data-value" data-target="4.2" data-prefix="$" data-suffix="B+">0</span><span class="data-label">Assets Optimized</span></div>
+            <div class="data-point"><span class="data-value" data-target="12.4" data-suffix="%">0</span><span class="data-label">Yield Delta</span></div>
+            <div class="data-point"><span class="data-value" data-target="34">0</span><span class="data-label">Active Nodes</span></div>
+            <div class="data-point"><span class="data-value" data-target="0.02" data-suffix="ms">0</span><span class="data-label">Latency</span></div>
+        </div>
+    </section>
+
+    <!-- CONTACT FORM -->
+    <section id="contact">
+        <div class="dual-column">
+            <div class="reveal">
+                <span class="section-tag">Dossier / 04</span>
+                <h2 class="section-title">Initiate <br>Secure Uplink.</h2>
+                <div class="contact-metadata">
+                    <div>SIGNAL: ENCRYPTED_AES256</div>
+                    <div>PING: <span id="ping-time">24ms</span></div>
+                </div>
+            </div>
+
+            <div class="form-area reveal">
+                <form id="wa-protocol-form" class="terminal-form">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>PRINCIPAL_ENTITY</label>
+                            <input type="text" id="entity_name" placeholder="Entity Name" required>
+                        </div>
+                        <div class="input-group">
+                            <label>SECURE_CHANNEL</label>
+                            <input type="email" id="secure_channel" placeholder="Secure Email" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>CAPITAL_ALLOCATION</label>
+                        <input type="text" id="budget" placeholder="Target Allocation (e.g. $5M+)">
+                    </div>
+                    <div class="input-group">
+                        <label>STRATEGIC_OBJECTIVE</label>
+                        <textarea id="objective" rows="4" placeholder="Brief mission profile..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit" id="submit-btn">
+                        <span class="btn-text">Transmit Request</span>
+                        <div class="loading-bar"></div>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <div class="ticker-item">LDN: FTSE 100 // +0.45%</div>
+            <div class="ticker-item">NYC: S&P 500 // +1.02%</div>
+            <div class="ticker-item">HKG: HSI // -0.12%</div>
+            <div class="ticker-item">SYSTEM STATUS: OPTIMAL</div>
+            <div class="ticker-item">NODE ASSETS: VERIFIED</div>
+            <div class="ticker-item">LDN: FTSE 100 // +0.45%</div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2025 SAJURA INTERNATIONAL / THE APEX STRATEGY GROUP</p>
+        <p>SECURE TRANSMISSION // NODE-LINK-7</p>
+    </footer>
+
+    <script>
+        // 1. NEURAL CANVAS ANIMATION
+        const canvas = document.getElementById('neural-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        window.onresize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+        window.onresize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.4;
+                this.vy = (Math.random() - 0.5) * 0.4;
+                this.radius = Math.random() * 1.5;
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+            draw() {
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(197, 160, 89, 0.4)'; ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.update(); p.draw();
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = p.x - particles[j].x, dy = p.y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 150) {
+                        ctx.beginPath(); ctx.strokeStyle = `rgba(197, 160, 89, ${0.1 * (1 - dist / 150)})`;
+                        ctx.moveTo(p.x, p.y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+                    }
+                }
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // 2. WORLD CLOCKS
+        function updateClocks() {
+            const opt = { hour: '2-digit', minute: '2-digit', hour12: false };
+            document.getElementById('clock-ldn').innerText = new Date().toLocaleString("en-GB", { ...opt, timeZone: "Europe/London" });
+            document.getElementById('clock-nyc').innerText = new Date().toLocaleString("en-GB", { ...opt, timeZone: "America/New_York" });
+            document.getElementById('clock-hkg').innerText = new Date().toLocaleString("en-GB", { ...opt, timeZone: "Asia/Hong_Kong" });
+        }
+        setInterval(updateClocks, 1000); updateClocks();
+
+        // 3. TERMINAL & COUNTERS
+        const terminal = document.getElementById('terminal-feed');
+        const logs = ["> SCANNING GLOBAL NODES...", "> DATA PACKETS RECEIVED...", "> ANALYZING GRAVITY...", "> YIELD OPTIMIZED: +14.2%", "> ENCRYPTING SIGNAL..."];
+        let logI = 0;
+        function addLog() {
+            const d = document.createElement('div'); d.textContent = logs[logI % logs.length];
+            terminal.appendChild(d); if (terminal.childNodes.length > 10) terminal.removeChild(terminal.firstChild);
+            logI++; setTimeout(addLog, 2000);
+        }
+        addLog();
+
+        const animateCounters = () => {
+            document.querySelectorAll('.data-value').forEach(el => {
+                const target = +el.getAttribute('data-target');
+                const update = (now) => {
+                    const prog = Math.min((now - start) / 2000, 1);
+                    el.innerText = (el.getAttribute('data-prefix') || '') + (prog * target).toFixed(target % 1 === 0 ? 0 : 2) + (el.getAttribute('data-suffix') || '');
+                    if (prog < 1) requestAnimationFrame(update);
+                };
+                const start = performance.now(); requestAnimationFrame(update);
+            });
+        };
+
+        // 4. SCROLL LOGIC
+        window.onscroll = () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById("progress-bar").style.width = (winScroll / height) * 100 + "%";
+            document.getElementById('navbar').classList.toggle('scrolled', winScroll > 50);
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.classList.add('active');
+                    if (e.target.id === 'data-ledger-trigger') animateCounters();
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // 5. DECRYPT & FORM
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        function decrypt(id) {
+            const el = document.getElementById(id); const orig = el.innerText; let iter = 0;
+            const interval = setInterval(() => {
+                el.innerText = orig.split("").map((l, i) => i < iter ? orig[i] : letters[Math.floor(Math.random()*26)]).join("");
+                if (iter >= orig.length) clearInterval(interval); iter += 1/3;
+            }, 30);
+        }
+        decrypt('decrypt-text');
+
+        document.getElementById('wa-protocol-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            btn.querySelector('.loading-bar').style.width = "100%";
+            btn.querySelector('.btn-text').innerText = "TRANSMITTING...";
+            const msg = `*SAJURA | SECURE INTAKE*%0A%0A*Entity:* ${document.getElementById('entity_name').value}%0A*Budget:* ${document.getElementById('budget').value}%0A*Objective:* ${document.getElementById('objective').value}`;
+            setTimeout(() => { window.open(`https://wa.me/923015262370?text=${msg}`, '_blank'); }, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sajura | The Cartography of Global Commerce</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,600&family=Inter:wght@100;200;300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="responsive.css">
+    <style>
+        :root {
+            --cobalt: #05070a;
+            --slate: #0d121d;
+            --gold: #c5a059;
+            --gold-muted: #8e7341;
+            --gold-soft: rgba(197, 160, 89, 0.1);
+            --text: #f4f4f4;
+            --text-dim: #94a3b8;
+            --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        /* CHANGED: Removed cursor:none to allow default system cursor */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            background-color: var(--cobalt); 
+            color: var(--text); 
+            font-family: 'Inter', sans-serif; 
+            overflow-x: hidden;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- PROGRESS BAR --- */
+        #progress-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 2px;
+            background: rgba(255,255,255,0.05); z-index: 10001;
+        }
+        #progress-bar { width: 0%; height: 100%; background: var(--gold); transition: width 0.1s; }
+
+        /* --- GRAIN OVERLAY --- */
+        body::before {
+            content: "";
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.04; pointer-events: none; z-index: 9999;
+        }
+
+        /* --- FLOATING ICONS --- */
+        .floating-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: hidden; }
+        .f-icon { position: absolute; color: var(--gold); opacity: 0.12; filter: drop-shadow(0 0 15px rgba(197, 160, 89, 0.2)); animation: float-infinite 20s infinite linear; }
+        @keyframes float-infinite {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -50px) rotate(5deg); }
+            66% { transform: translate(-20px, 20px) rotate(-5deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        /* --- BACKGROUND LAYERS --- */
+        .bg-grid {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(179, 142, 68, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(179, 142, 68, 0.03) 1px, transparent 1px);
+            background-size: 80px 80px; z-index: -1;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed; top: 0; width: 100%; height: 100px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 5%; z-index: 1000; transition: all 0.5s var(--ease-out-expo);
+        }
+        nav.scrolled { background: rgba(5, 7, 10, 0.85); backdrop-filter: blur(20px); height: 70px; border-bottom: 1px solid rgba(197, 160, 89, 0.1); }
+
+        .logo-box { display: flex; align-items: center; gap: 15px; cursor: pointer; }
+        
+        .brand-logo-img {
+            height: 45px;
+            width: auto;
+            transition: all 0.5s var(--ease-out-expo);
+            filter: drop-shadow(0 0 10px rgba(245, 244, 242, 0.877));
+        }
+        nav.scrolled .brand-logo-img {
+            height: 35px;
+        }
+        .logo-box:hover .brand-logo-img {
+            filter: drop-shadow(0 0 15px rgba(197, 160, 89, 0.4));
+            transform: scale(1.05);
+        }
+
+        .status-pulse { width: 6px; height: 6px; background: #00ff88; border-radius: 50%; box-shadow: 0 0 10px #00ff88; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+
+        .nav-menu { display: flex; gap: 50px; }
+        .nav-item { position: relative; text-decoration: none; color: var(--text-dim); font-size: 0.65rem; font-weight: 400; letter-spacing: 3px; text-transform: uppercase; transition: 0.3s; cursor: pointer; }
+        .nav-item:hover { color: #fff; }
+        .nav-cta { color: var(--gold); border: 1px solid var(--gold); padding: 10px 20px; font-size: 0.6rem; }
+
+        .world-clocks { display: flex; gap: 20px; font-size: 0.55rem; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; font-weight: 200; }
+        .world-clocks span b { color: var(--gold); font-weight: 400; }
+
+        /* --- HERO --- */
+        .hero { height: 100vh; width: 100%; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; z-index: 2; }
+        .hero-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 130%;
+            background: linear-gradient(rgba(5,7,10,0.8), rgba(5,7,10,0.4)), url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=2070');
+            background-size: cover; background-position: center; z-index: -1;
+        }
+        .hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 10vw, 8.5rem); line-height: 0.85; margin-bottom: 40px; font-weight: 300; text-align: center; }
+        .hero-title span { display: block; font-family: 'Inter'; font-weight: 200; font-size: 0.8rem; letter-spacing: 12px; color: var(--gold); margin-bottom: 20px; text-transform: uppercase; }
+
+        /* --- MARQUEE --- */
+        .marquee { background: transparent; padding: 40px 0; border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05); overflow: hidden; white-space: nowrap; z-index: 2; position: relative; }
+        .marquee-track { display: inline-block; animation: scroll 40s linear infinite; }
+        .marquee-track span { font-size: 0.7rem; font-weight: 300; margin: 0 80px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 6px; }
+        @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        /* --- SECTIONS --- */
+        section { padding: 180px 10%; position: relative; z-index: 2; }
+        .reveal { opacity: 0; transform: translateY(40px); transition: 1.2s var(--ease-out-expo); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .section-tag { color: var(--gold); font-size: 0.7rem; letter-spacing: 5px; margin-bottom: 20px; text-transform: uppercase; display: block; }
+        .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.5rem, 5vw, 4.5rem); font-style: italic; font-weight: 300; margin-bottom: 60px; line-height: 1.1; }
+
+        /* --- CARDS --- */
+        .grid-container { display: grid; grid-template-columns: repeat(12, 1fr); gap: 30px; }
+        .card { 
+            grid-column: span 4; background: rgba(255,255,255,0.01); padding: 80px 50px; 
+            border: 1px solid rgba(255,255,255,0.03); position: relative; transition: 0.6s var(--ease-out-expo);
+            backdrop-filter: blur(10px); overflow: hidden; cursor: pointer;
+        }
+        .card::before {
+            content: ""; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.03), transparent);
+            transition: 0.5s;
+        }
+        .card:hover::before { left: 100%; }
+        .card:hover { border-color: var(--gold-muted); background: rgba(197, 160, 89, 0.03); transform: translateY(-5px); }
+        .card-num { font-size: 0.7rem; color: var(--gold); margin-bottom: 30px; display: block; font-weight: 600; }
+        .card h3 { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; margin-bottom: 25px; font-weight: 500; line-height: 1; }
+        .card p { color: var(--text-dim); font-size: 0.9rem; line-height: 1.8; font-weight: 300; }
+
+        /* --- LOGO SECTION --- */
+        .logo-section { padding: 120px 10%; background: rgba(255,255,255,0.01); border-top: 1px solid rgba(255,255,255,0.05); }
+        .logo-grid { 
+            display: grid; 
+            grid-template-columns: repeat(5, 1fr); 
+            gap: 50px; 
+            align-items: center; 
+            margin-top: 80px; 
+        }
+        .partner-logo { 
+            display: flex; justify-content: center; align-items: center; 
+            filter: grayscale(1) brightness(0.6) opacity(0.5); 
+            transition: all 0.8s var(--ease-out-expo); 
+            height: 60px;
+            cursor: pointer;
+        }
+        .partner-logo:hover { 
+            filter: grayscale(0) brightness(1) opacity(1); 
+            transform: scale(1.1); 
+        }
+        .partner-logo img { max-width: 140px; max-height: 50px; object-fit: contain; }
+        .partner-logo svg { width: 140px; height: auto; }
+
+        /* --- DATA LEDGER SECTION --- */
+        .data-ledger { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05); margin-top: 100px; padding: 60px 0; }
+        .data-point { text-align: center; border-right: 1px solid rgba(255,255,255,0.05); }
+        .data-point:last-child { border: none; }
+        .data-value { font-family: 'Cormorant Garamond'; font-size: 3.5rem; color: var(--gold); display: block; line-height: 1; margin-bottom: 10px; }
+        .data-label { font-size: 0.6rem; letter-spacing: 3px; text-transform: uppercase; color: var(--text-dim); }
+
+        /* --- PARALLAX BOX --- */
+        .dual-column { display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: center; }
+        .parallax-wrapper { position: relative; height: 700px; width: 100%; overflow: hidden; }
+        .parallax-img { 
+            position: absolute; top: -10%; left: 0; width: 100%; height: 120%; 
+            background: url('https://images.unsplash.com/photo-1540959733332-e94e270b4d42?auto=format&fit=crop&q=80&w=2070');
+            background-size: cover; filter: grayscale(0.6) brightness(0.7);
+        }
+        .parallax-text p { font-size: 1.1rem; color: var(--text-dim); margin-bottom: 30px; line-height: 2; font-weight: 200; }
+
+        /* --- FORM --- */
+        .form-area { max-width: 600px; }
+        .input-group { position: relative; margin-bottom: 50px; }
+        input, textarea { 
+            width: 100%; background: transparent; border: none; 
+            border-bottom: 1px solid rgba(255,255,255,0.1); padding: 15px 0; 
+            color: white; font-family: 'Inter'; font-size: 0.8rem; letter-spacing: 1px; transition: 0.5s; 
+        }
+        input:focus, textarea:focus { outline: none; border-bottom-color: var(--gold); }
+        .btn-submit { background: var(--gold); color: var(--cobalt); padding: 25px 50px; border: none; font-size: 0.7rem; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; transition: 0.5s; cursor: pointer; }
+        .btn-submit:hover { background: #fff; letter-spacing: 8px; }
+
+        footer { padding: 80px 10%; border-top: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: flex-start; font-size: 0.6rem; letter-spacing: 3px; color: var(--text-dim); z-index: 2; position: relative; }
+
+        @media (max-width: 1024px) { 
+            .grid-container, .data-ledger, .dual-column { grid-template-columns: 1fr; } 
+            .logo-grid { grid-template-columns: repeat(2, 1fr); gap: 40px; }
+            .card, .data-point { margin-bottom: 30px; border: none; } 
+            .parallax-wrapper { height: 400px; } .world-clocks { display: none; } 
+        }
+    </style>
+</head>
+<body>
+
+    <div id="progress-container"><div id="progress-bar"></div></div>
+    <!-- CUSTOM CURSOR ELEMENTS REMOVED -->
+    
+    <div class="bg-grid"></div>
+
+    <div class="floating-container">
+        <svg class="f-icon" style="width:100px; top:15%; left:5%; animation-delay: 0s;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.5"><path d="M3 3h18v18H3V3zM9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+        <svg class="f-icon" style="width:150px; top:60%; right:2%; animation-delay: -5s;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.5"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg class="f-icon" style="width:80px; bottom:10%; left:10%; animation-delay: -2s;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    </div>
+
+    <nav id="navbar">
+        <div class="logo-box">
+            <div class="status-pulse"></div>
+            <img src="sajura.png" alt="Sajura" class="brand-logo-img">
+        </div>
+        <div class="world-clocks">
+            <span>LDN <b id="clock-ldn">00:00</b></span>
+            <span>NYC <b id="clock-nyc">00:00</b></span>
+            <span>HKG <b id="clock-hkg">00:00</b></span>
+        </div>
+        <div class="nav-menu">
+            <a href="intelligence.html" class="nav-item">Intelligence</a>
+            <a href="topology.html" class="nav-item">Topology</a>
+            <a href="contact.html" class="nav-item nav-cta">Enquire</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-bg" id="hero-bg"></div>
+        <div class="hero-content reveal active">
+            <h1 class="hero-title">
+                <span>The Cartography of Commerce</span>
+                Architecting <i>the</i> <br>Infinite Yield
+            </h1>
+            <p style="letter-spacing: 8px; font-size: 0.6rem; opacity: 0.5; text-transform: uppercase; text-align: center;">Systems for the 0.1% Global Market Dominance</p>
+        </div>
+    </section>
+
+    <div class="marquee">
+        <div class="marquee-track">
+            <span>GENEVA QUANTITATIVE HUB</span> <span>HONG KONG LOGISTICS NODE</span> <span>LONDON STRATEGY SUITE</span> <span>NY ARBITRAGE DESK</span> <span>MILAN ASSET PRESERVATION</span> <span>ZURICH PRIVATE EQUITY</span>
+        </div>
+    </div>
+
+    <section id="intelligence">
+        <span class="section-tag">01 — Strategic Protocol</span>
+        <h2 class="section-title">Heuristic solutions for <br>unprecedented market density.</h2>
+        
+        <div class="grid-container">
+            <div class="card reveal">
+                <span class="card-num">SEC-01</span>
+                <h3>Topographic<br>Primacy</h3>
+                <p>Advanced neural-mapping protocols that neutralize competitors by identifying high-yield consumer clusters before they enter the public domain.</p>
+            </div>
+            <div class="card reveal">
+                <span class="card-num">SEC-02</span>
+                <h3>Kinetic<br>Arbitrage</h3>
+                <p>High-frequency supply chain architecture designed to minimize friction and maximize velocity, turning logistics into a weapon of market share capture.</p>
+            </div>
+            <div class="card reveal">
+                <span class="card-num">SEC-03</span>
+                <h3>Equity<br>Sanctity</h3>
+                <p>Sovereign-level protection for luxury assets. We ensure your brand's scarcity is algorithmically preserved against the tides of market dilution.</p>
+            </div>
+        </div>
+
+        <div class="data-ledger reveal" id="data-ledger-trigger">
+            <div class="data-point">
+                <span class="data-value" data-target="4.2" data-prefix="$" data-suffix="B+">0</span>
+                <span class="data-label">Assets Optimized</span>
+            </div>
+            <div class="data-point">
+                <span class="data-value" data-target="12.4" data-suffix="%">0</span>
+                <span class="data-label">Mean Yield Increase</span>
+            </div>
+            <div class="data-point">
+                <span class="data-value" data-target="34">0</span>
+                <span class="data-label">Global Nodes</span>
+            </div>
+            <div class="data-point">
+                <span class="data-value" data-target="0.02" data-suffix="ms">0</span>
+                <span class="data-label">Decision Latency</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="logo-section reveal">
+        <span class="section-tag">Alliances — Global Network</span>
+        <h2 class="section-title" style="font-size: 2.5rem; margin-bottom: 20px;">Trusted by Institutional <br>Capital & Luxury Conglomerates.</h2>
+        <div class="logo-grid">
+            <div class="partner-logo">
+                <img src="sajura.png" alt="Sajura Partner">
+            </div>
+            <div class="partner-logo">
+                <svg viewBox="0 0 200 60" fill="currentColor"><circle cx="30" cy="30" r="20" fill="none" stroke="currentColor" stroke-width="2"/><text x="65" y="38" font-family="Inter" font-weight="600" font-size="24" letter-spacing="4">ORBIS</text></svg>
+            </div>
+            <div class="partner-logo">
+                <svg viewBox="0 0 200 60" fill="currentColor"><path d="M10 50L30 10l20 40z" fill="none" stroke="currentColor" stroke-width="2"/><text x="70" y="38" font-family="Inter" font-weight="600" font-size="24" letter-spacing="4">APEX</text></svg>
+            </div>
+            <div class="partner-logo">
+                <svg viewBox="0 0 200 60" fill="currentColor"><rect x="10" y="15" width="40" height="30" fill="none" stroke="currentColor" stroke-width="2"/><text x="70" y="38" font-family="Inter" font-weight="600" font-size="24" letter-spacing="4">FORUM</text></svg>
+            </div>
+            <div class="partner-logo">
+                <svg viewBox="0 0 200 60" fill="currentColor"><path d="M15 30h30M30 15v30" stroke="currentColor" stroke-width="2"/><text x="70" y="38" font-family="Inter" font-weight="600" font-size="24" letter-spacing="4">AXIS</text></svg>
+            </div>
+        </div>
+    </section>
+
+    <section id="topology">
+        <div class="dual-column">
+            <div class="parallax-text reveal">
+                <span class="section-tag">02 — The Philosophy</span>
+                <h2 class="section-title">The Physics of <br>Desire.</h2>
+                <p>We approach the retail landscape not as a series of shops, but as a complex field of energetic forces. Our mission is to synchronize your infrastructure with the fundamental human drive for status and acquisition.</p>
+                <p>The result is not merely a transaction; it is a permanent bond between consumer identity and your corporate entity.</p>
+            </div>
+            <div class="parallax-wrapper reveal">
+                <div class="parallax-img" id="parallax-img"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="dual-column">
+            <div class="reveal">
+                <span class="section-tag">03 — Engagement</span>
+                <h2 class="section-title">Initiate <br>Protocol.</h2>
+                <p style="color: var(--text-dim); max-width: 400px; font-weight: 200;">Consultation is restricted to board-level principals. All communications are end-to-end encrypted under Swiss jurisdiction.</p>
+            </div>
+            <div class="form-area reveal">
+                <form id="wa-protocol-form">
+                    <div class="input-group"><input type="text" id="entity_name" placeholder="ENTITY NAME" required></div>
+                    <div class="input-group"><input type="email" id="secure_channel" placeholder="SECURE COMMUNICATION CHANNEL" required></div>
+                    <div class="input-group"><textarea rows="4" id="objective" placeholder="STRATEGIC OBJECTIVE"></textarea></div>
+                    <button type="submit" class="btn-submit">Request Access</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div>
+            <p>© 2025 SAJURA INTERNATIONAL / THE APEX STRATEGY GROUP</p>
+            <p style="margin-top: 10px; opacity: 0.5;">REGISTERED OFFICE: BAHNHOFSTRASSE 45, ZURICH</p>
+        </div>
+        <div><p>TRANSMISSION ENCRYPTED / NODE-SECURE</p></div>
+    </footer>
+
+    <script>
+        // 1. WHATSAPP INTAKE PROTOCOL
+        document.getElementById('wa-protocol-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const entity = document.getElementById('entity_name').value;
+            const channel = document.getElementById('secure_channel').value;
+            const objective = document.getElementById('objective').value;
+            const phone = "923015262370";
+            const message = `*SAJURA | STRATEGIC INTAKE DOSSIER*%0A%0A` +
+                            `*Entity:* ${entity}%0A` +
+                            `*Channel:* ${channel}%0A` +
+                            `*Objective:* ${objective}%0A%0A` +
+                            `_System Status: Awaiting Authentication._`;
+            window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
+        });
+
+        // 2. WORLD CLOCKS
+        function updateClocks() {
+            const options = { hour: '2-digit', minute: '2-digit', hour12: false };
+            document.getElementById('clock-ldn').innerText = new Date().toLocaleString("en-GB", { ...options, timeZone: "Europe/London" });
+            document.getElementById('clock-nyc').innerText = new Date().toLocaleString("en-GB", { ...options, timeZone: "America/New_York" });
+            document.getElementById('clock-hkg').innerText = new Date().toLocaleString("en-GB", { ...options, timeZone: "Asia/Hong_Kong" });
+        }
+        setInterval(updateClocks, 1000); updateClocks();
+
+        // 3. SCROLL PROGRESS
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+        };
+
+        // 4. COUNTER ANIMATION
+        const animateCounters = () => {
+            const counters = document.querySelectorAll('.data-value');
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const prefix = counter.getAttribute('data-prefix') || '';
+                const suffix = counter.getAttribute('data-suffix') || '';
+                const duration = 2000;
+                const startTime = performance.now();
+                const update = (now) => {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const easeProgress = 1 - Math.pow(1 - progress, 3);
+                    const current = (easeProgress * target).toFixed(target % 1 === 0 ? 0 : 2);
+                    counter.innerText = prefix + current + suffix;
+                    if (progress < 1) requestAnimationFrame(update);
+                    else counter.innerText = prefix + target + suffix;
+                };
+                requestAnimationFrame(update);
+            });
+        };
+
+        // 5. PARALLAX & REVEAL & COUNTER TRIGGER
+        let countersTriggered = false;
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { 
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    if (entry.target.id === 'data-ledger-trigger' && !countersTriggered) {
+                        animateCounters();
+                        countersTriggered = true;
+                    }
+                }
+            });
+        }, { threshold: 0.15 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        window.addEventListener('scroll', () => {
+            const scroll = window.pageYOffset;
+            document.getElementById('hero-bg').style.transform = `translateY(${scroll * 0.35}px)`;
+            const pImg = document.getElementById('parallax-img');
+            if(pImg) {
+                pImg.style.transform = `translateY(${(scroll - pImg.parentElement.offsetTop) * 0.15}px)`;
+            }
+            const nav = document.getElementById('navbar');
+            if (scroll > 80) nav.classList.add('scrolled'); else nav.classList.remove('scrolled');
+            document.querySelectorAll('.f-icon').forEach((icon, i) => {
+                icon.style.marginTop = `${scroll * (0.05 * (i + 1))}px`;
+            });
+        });
+    </script>
+</body>
+</html>

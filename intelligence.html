@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sajura | Global Intelligence & Asset Orchestration</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,600&family=Inter:wght@100;200;300;400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+      <link rel="stylesheet" href="responsive.css">
+    <style>
+        :root {
+            --cobalt: #05070a;
+            --slate: #0d121d;
+            --gold: #c5a059;
+            --gold-muted: #8e7341;
+            --gold-soft: rgba(197, 160, 89, 0.1);
+            --text: #f4f4f4;
+            --text-dim: #94a3b8;
+            --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+            --accent-green: #00ff88;
+        }
+
+        /* CHANGED: Removed cursor:none to allow standard hand cursor */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            background-color: var(--cobalt); 
+            color: var(--text); 
+            font-family: 'Inter', sans-serif; 
+            overflow-x: hidden;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Standard Pointer for Interactive elements */
+        a, button, .card, .intel-card, .logo-box, .partner-logo { cursor: pointer; }
+
+        /* --- PROGRESS BAR --- */
+        #progress-container { position: fixed; top: 0; left: 0; width: 100%; height: 2px; background: rgba(255,255,255,0.05); z-index: 10001; }
+        #progress-bar { width: 0%; height: 100%; background: var(--gold); transition: width 0.1s; }
+
+        /* --- GRAIN OVERLAY --- */
+        body::before {
+            content: "";
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.04; pointer-events: none; z-index: 9999;
+        }
+
+        /* --- SYSTEM DIAGNOSTICS OVERLAY --- */
+        .sys-diag {
+            position: fixed; bottom: 40px; left: 20px; font-family: 'Space Mono', monospace;
+            font-size: 10px; color: var(--gold-muted); z-index: 1000; pointer-events: none;
+            text-transform: uppercase; line-height: 1.2;
+        }
+
+        /* --- FLOATING ICONS --- */
+        .floating-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: hidden; }
+        .f-icon { position: absolute; color: var(--gold); opacity: 0.12; filter: drop-shadow(0 0 15px rgba(197, 160, 89, 0.2)); animation: float-infinite 20s infinite linear; }
+        @keyframes float-infinite {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -50px) rotate(5deg); }
+            66% { transform: translate(-20px, 20px) rotate(-5deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        /* --- BACKGROUND GRID --- */
+        .bg-grid {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(179, 142, 68, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(179, 142, 68, 0.03) 1px, transparent 1px);
+            background-size: 80px 80px; z-index: -1;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed; top: 0; width: 100%; height: 100px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 5%; z-index: 1000; transition: all 0.5s var(--ease-out-expo);
+        }
+        nav.scrolled { background: rgba(5, 7, 10, 0.95); backdrop-filter: blur(30px); height: 70px; border-bottom: 1px solid rgba(197, 160, 89, 0.1); }
+        .logo-box { display: flex; align-items: center; gap: 15px; }
+        
+        /* NEW: Brand Logo Image Styling */
+        .brand-logo-img {
+            height: 40px;
+            width: auto;
+            transition: 0.5s var(--ease-out-expo);
+            filter: drop-shadow(0 0 10px rgba(231, 230, 229, 0.925));
+        }
+        nav.scrolled .brand-logo-img { height: 30px; }
+        .logo-box:hover .brand-logo-img {
+            filter: drop-shadow(0 0 15px rgba(197, 160, 89, 0.5));
+            transform: scale(1.05);
+        }
+
+        .status-pulse { width: 6px; height: 6px; background: var(--accent-green); border-radius: 50%; box-shadow: 0 0 10px var(--accent-green); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+        
+        .nav-menu { display: flex; gap: 40px; }
+        .nav-item { position: relative; text-decoration: none; color: var(--text-dim); font-size: 0.65rem; font-weight: 400; letter-spacing: 3px; text-transform: uppercase; transition: 0.3s; }
+        .nav-item:hover { color: #fff; }
+        .nav-cta { color: var(--gold); border: 1px solid var(--gold); padding: 10px 20px; font-size: 0.6rem; background: rgba(197, 160, 89, 0.05); }
+        .world-clocks { display: flex; gap: 20px; font-size: 0.55rem; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; font-weight: 200; border-left: 1px solid rgba(255,255,255,0.1); padding-left: 20px; }
+        .world-clocks span b { color: var(--gold); font-weight: 400; }
+
+        /* --- HERO --- */
+        .hero { height: 100vh; width: 100%; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; z-index: 2; }
+        .hero-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 130%;
+            background: linear-gradient(rgba(5,7,10,0.85), rgba(5,7,10,0.6)), url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=2070');
+            background-size: cover; background-position: center; z-index: -1; filter: grayscale(100%) contrast(110%);
+        }
+        .hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 10vw, 8.5rem); line-height: 0.85; margin-bottom: 40px; font-weight: 300; text-align: center; }
+        .hero-title span { display: block; font-family: 'Inter'; font-weight: 200; font-size: 0.8rem; letter-spacing: 15px; color: var(--gold); margin-bottom: 25px; text-transform: uppercase; opacity: 0.8; }
+
+        /* --- INTELLIGENCE SECTION --- */
+        #intelligence-hub { background: #06080c; position: relative; overflow: hidden; border-top: 1px solid rgba(197, 160, 89, 0.1); }
+        .intel-header { border-bottom: 1px solid rgba(197, 160, 89, 0.1); padding-bottom: 40px; margin-bottom: 80px; display: flex; justify-content: space-between; align-items: flex-end; }
+        
+        .intel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(197, 160, 89, 0.1); border: 1px solid rgba(197, 160, 89, 0.1); }
+        .intel-card { background: var(--cobalt); padding: 60px; transition: 0.5s var(--ease-out-expo); position: relative; }
+        .intel-card::before { content: ""; position: absolute; top: 10px; left: 10px; width: 5px; height: 5px; background: var(--gold-muted); opacity: 0.3; }
+        .intel-card:hover { background: #0c0f16; }
+        .intel-card h4 { font-family: 'Cormorant Garamond'; font-size: 1.8rem; color: var(--gold); margin-bottom: 20px; font-weight: 400; }
+        .intel-card p { font-size: 0.85rem; color: var(--text-dim); line-height: 1.8; font-weight: 200; }
+        
+        .scanline { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); position: absolute; top: 0; animation: scan 6s linear infinite; opacity: 0.3; }
+        @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+
+        .log-terminal { background: #020408; border: 1px solid #111; padding: 30px; font-family: 'Space Mono', monospace; font-size: 0.65rem; color: var(--accent-green); height: 350px; overflow-y: hidden; margin-top: 80px; position: relative; box-shadow: inset 0 0 40px rgba(0,0,0,1); }
+        .log-terminal::after { content: "LIVE_DATA_STREAM // ENCRYPTED"; position: absolute; top: 10px; right: 20px; color: var(--gold); letter-spacing: 2px; font-weight: 800; font-size: 9px; }
+
+        /* --- NEW: LOGO ALLIANCES SECTION --- */
+        .alliance-section { padding: 100px 10%; background: #080a0f; border-top: 1px solid rgba(197, 160, 89, 0.1); }
+        .alliance-grid { 
+            display: grid; 
+            grid-template-columns: repeat(5, 1fr); 
+            gap: 60px; 
+            align-items: center; 
+            margin-top: 50px;
+        }
+        .partner-logo { 
+            display: flex; 
+            justify-content: center; 
+            filter: grayscale(1) brightness(0.7); 
+            opacity: 0.4; 
+            transition: all 0.6s var(--ease-out-expo); 
+        }
+        .partner-logo:hover { 
+            filter: grayscale(0) brightness(1.2); 
+            opacity: 1; 
+            transform: translateY(-5px); 
+        }
+        .partner-logo svg { width: 120px; height: auto; }
+        .partner-logo img { max-width: 120px; height: auto; }
+
+        /* --- SECTIONS --- */
+        section { padding: 180px 10%; position: relative; z-index: 2; }
+        .reveal { opacity: 0; transform: translateY(40px); transition: 1.2s var(--ease-out-expo); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .section-tag { color: var(--gold); font-size: 0.7rem; letter-spacing: 5px; margin-bottom: 20px; text-transform: uppercase; display: block; font-weight: 600; }
+        .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.5rem, 5vw, 4.5rem); font-style: italic; font-weight: 300; margin-bottom: 60px; line-height: 1.1; }
+
+        /* --- CARDS & DATA --- */
+        .grid-container { display: grid; grid-template-columns: repeat(12, 1fr); gap: 30px; }
+        .card { grid-column: span 4; background: rgba(255,255,255,0.01); padding: 80px 50px; border: 1px solid rgba(255,255,255,0.03); position: relative; transition: 0.6s var(--ease-out-expo); backdrop-filter: blur(10px); overflow: hidden; }
+        .card-num { position: absolute; top: 40px; right: 40px; font-family: 'Space Mono'; font-size: 0.6rem; color: var(--gold-muted); }
+        .card:hover { border-color: var(--gold-muted); transform: translateY(-5px); background: rgba(197, 160, 89, 0.02); }
+        
+        .data-ledger { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05); margin-top: 100px; padding: 60px 0; background: rgba(255,255,255,0.01); }
+        .data-point { text-align: center; border-right: 1px solid rgba(255,255,255,0.05); }
+        .data-point:last-child { border-right: none; }
+        .data-value { font-family: 'Cormorant Garamond'; font-size: 3.5rem; color: var(--gold); display: block; line-height: 1; font-weight: 300; }
+        .data-label { font-size: 0.6rem; letter-spacing: 3px; text-transform: uppercase; color: var(--text-dim); margin-top: 15px; display: block; }
+
+        /* --- WHATSAPP FORM --- */
+        .dual-column { display: grid; grid-template-columns: 1fr 1fr; gap: 100px; }
+        .form-area { max-width: 600px; }
+        .input-group { position: relative; margin-bottom: 50px; }
+        input, textarea { width: 100%; background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.1); padding: 15px 0; color: white; font-family: 'Inter'; font-size: 0.8rem; letter-spacing: 1px; transition: 0.5s; }
+        input:focus { outline: none; border-bottom-color: var(--gold); }
+        .btn-submit { background: var(--gold); color: var(--cobalt); padding: 25px 50px; border: none; font-size: 0.7rem; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; transition: 0.5s; width: 100%; }
+        .btn-submit:hover { background: #fff; letter-spacing: 8px; }
+
+        /* --- DATA TICKER --- */
+        .ticker-wrap { position: fixed; bottom: 0; width: 100%; overflow: hidden; height: 30px; background: #000; border-top: 1px solid rgba(197, 160, 89, 0.2); z-index: 1000; display: flex; align-items: center; }
+        .ticker { display: flex; white-space: nowrap; animation: ticker 60s linear infinite; }
+        .ticker-item { font-family: 'Space Mono'; font-size: 9px; color: var(--gold); padding: 0 40px; text-transform: uppercase; letter-spacing: 1px; }
+        @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        footer { padding: 80px 10%; border-top: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: flex-start; font-size: 0.6rem; letter-spacing: 3px; color: var(--text-dim); margin-bottom: 30px; }
+
+        @media (max-width: 1024px) { 
+            .grid-container, .data-ledger, .intel-grid, .dual-column, .alliance-grid { grid-template-columns: 1fr; gap: 50px; } 
+            .world-clocks { display: none; } 
+        }
+    </style>
+</head>
+<body>
+
+    <div id="progress-container"><div id="progress-bar"></div></div>
+    <!-- CUSTOM CURSOR ELEMENTS REMOVED -->
+
+    <div class="bg-grid"></div>
+
+    <div class="sys-diag">
+        PRTL_VER: 4.2.9-STABLE<br>
+        LOC: GEO_SPATIAL_LAT_LNG<br>
+        SEC_LEVEL: TOP_TIER_ALPHA<br>
+        STATUS: SYSTEM_INTEGRITY_NOMINAL
+    </div>
+
+    <div class="floating-container">
+        <svg class="f-icon" style="width:100px; top:15%; left:5%;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.5"><path d="M3 3h18v18H3V3zM9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+        <svg class="f-icon" style="width:150px; top:60%; right:2%;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.5"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="3"/></svg>
+    </div>
+
+    <nav id="navbar">
+        <div class="logo-box">
+            <div class="status-pulse"></div>
+            <!-- UPDATED: Image Logo -->
+            <img src="sajura.png" alt="Sajura" class="brand-logo-img">
+        </div>
+        <div class="world-clocks">
+            <span>LDN <b id="clock-ldn">00:00</b></span>
+            <span>NYC <b id="clock-nyc">00:00</b></span>
+            <span>HKG <b id="clock-hkg">00:00</b></span>
+        </div>
+        <div class="nav-menu">
+            <a href="index.html" class="nav-item">Home</a>
+            <a href="topology.html" class="nav-item">topology</a>
+               <a href="intelligence.html" class="nav-item">intelligence</a>
+            <a href="contact.html" class="nav-item nav-cta">Secure Inquiry</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-bg" id="hero-bg"></div>
+        <div class="hero-content reveal active">
+            <h1 class="hero-title">
+                <span id="decrypt-text">The Cartography of Commerce</span>
+                Architecting <i>the</i> <br>Infinite Yield
+            </h1>
+            <p style="letter-spacing: 10px; font-size: 0.65rem; opacity: 0.6; text-transform: uppercase; text-align: center; font-weight: 600;">Systems for Post-Market Dominance & Asset Orchestration</p>
+        </div>
+    </section>
+
+    <!-- INTELLIGENCE HUB -->
+    <section id="intelligence-hub">
+        <div class="scanline"></div>
+        <div class="reveal">
+            <div class="intel-header">
+                <div>
+                    <span class="section-tag">Dossier / 02 — High-Fidelity Data</span>
+                    <h2 class="section-title">Global Intelligence <br>Terminal.</h2>
+                </div>
+                <p style="max-width: 400px; color: var(--text-dim); font-size: 0.85rem; letter-spacing: 1px; margin-bottom: 60px; font-weight: 300;">Proprietary geospatial analytical frameworks for decoding the hidden algorithmic structures of international luxury market flows.</p>
+            </div>
+        </div>
+
+        <div class="intel-grid reveal">
+            <div class="intel-card">
+                <h4>Information<br>Asymmetry</h4>
+                <p>We leverage undisclosed high-frequency commercial data nodes to provide our principals with a 72-hour strategic advantage over public market shifts. Knowledge is the ultimate arbitrage.</p>
+            </div>
+            <div class="intel-card">
+                <h4>Neural Mapping<br>Protocols</h4>
+                <p>By simulating consumer gravitational fields, our Arch-AI predicts the next "Apex Node" for retail expansion across 40 global mega-cities before the site is even listed.</p>
+            </div>
+            <div class="intel-card">
+                <h4>Sovereign<br>Asset Shield</h4>
+                <p>Automated governance systems that monitor global inventory flow to prevent the dilution of brand equity in grey market channels, ensuring absolute exclusivity.</p>
+            </div>
+        </div>
+
+        <div class="log-terminal reveal" id="terminal-feed">
+            <!-- Feed injected by JS -->
+        </div>
+    </section>
+
+    <!-- NEW: STRATEGIC ALLIANCES LOGO SECTION -->
+    <section class="alliance-section reveal">
+        <span class="section-tag">Network — Institutional Alliances</span>
+        <h2 class="section-title" style="font-size: 2rem;">Global Partnerships.</h2>
+        <div class="alliance-grid">
+            <div class="partner-logo">
+                <img src="sajura.png" alt="Sajura Partner">
+            </div>
+            <div class="partner-logo">
+                <svg viewBox="0 0 200 60" fill="currentColor"><text x="0" y="40" font-family="Space Mono" font-weight="800" font-size="28" letter-spacing="4">VALEX</text></svg>
+            </div>
+            <div class="partner-logo">
+                <svg viewBox="0 0 200 60" fill="currentColor"><circle cx="30" cy="30" r="20" fill="none" stroke="currentColor" stroke-width="2"/><text x="65" y="40" font-family="Space Mono" font-weight="800" font-size="28" letter-spacing="4">ORBIS</text></svg>
+            </div>
+            <div class="partner-logo">
+                <svg viewBox="0 0 200 60" fill="currentColor"><path d="M10 50L30 10l20 40z" fill="none" stroke="currentColor" stroke-width="2"/><text x="70" y="40" font-family="Space Mono" font-weight="800" font-size="28" letter-spacing="4">APEX</text></svg>
+            </div>
+            <div class="partner-logo">
+                <svg viewBox="0 0 200 60" fill="currentColor"><rect x="10" y="15" width="40" height="30" fill="none" stroke="currentColor" stroke-width="2"/><text x="70" y="40" font-family="Space Mono" font-weight="800" font-size="28" letter-spacing="4">FORUM</text></svg>
+            </div>
+        </div>
+    </section>
+
+    <section id="topology">
+        <span class="section-tag">03 — Execution Protocols</span>
+        <div class="grid-container">
+            <div class="card reveal">
+                <span class="card-num">SEC-PROT / 01</span>
+                <h3>Topographic<br>Primacy</h3>
+                <p>Advanced neural-mapping protocols identifying high-yield clusters with a precision of 0.01% before they enter the public domain.</p>
+            </div>
+            <div class="card reveal">
+                <span class="card-num">SEC-PROT / 02</span>
+                <h3>Kinetic<br>Arbitrage</h3>
+                <p>High-frequency supply chain architecture designed to eliminate friction and capture maximum value across divergent tax jurisdictions.</p>
+            </div>
+            <div class="card reveal">
+                <span class="card-num">SEC-PROT / 03</span>
+                <h3>Equity<br>Sanctity</h3>
+                <p>Sovereign-level protection for luxury assets, safeguarding against inflationary tides and sudden market volatility.</p>
+            </div>
+        </div>
+
+        <div class="data-ledger reveal" id="data-ledger-trigger">
+            <div class="data-point"><span class="data-value" data-target="4.2" data-prefix="$" data-suffix="B+">0</span><span class="data-label">Assets Managed</span></div>
+            <div class="data-point"><span class="data-value" data-target="12.4" data-suffix="%">0</span><span class="data-label">Yield Delta</span></div>
+            <div class="data-point"><span class="data-value" data-target="34">0</span><span class="data-label">Active Nodes</span></div>
+            <div class="data-point"><span class="data-value" data-target="0.02" data-suffix="ms">0</span><span class="data-label">Response Latency</span></div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="dual-column">
+            <div class="reveal">
+                <span class="section-tag">04 — Secure Intake</span>
+                <h2 class="section-title">Initiate <br>Protocol.</h2>
+                <p style="color: var(--text-dim); max-width: 400px; font-weight: 300; line-height: 2;">Onboarding is restricted to board-level principals. All communications are routed through end-to-end encrypted hardware modules.</p>
+            </div>
+            <div class="form-area reveal">
+                <form id="wa-protocol-form">
+                    <div class="input-group"><input type="text" id="entity_name" placeholder="PRINCIPAL ENTITY NAME" required></div>
+                    <div class="input-group"><input type="email" id="secure_channel" placeholder="ENCRYPTED CHANNEL (EMAIL)" required></div>
+                    <div class="input-group"><textarea rows="4" id="objective" placeholder="STRATEGIC OBJECTIVE & JURISDICTION"></textarea></div>
+                    <button type="submit" class="btn-submit">Request Access Credentials</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <div class="ticker-item">LDN: FTSE 100 // +0.45%</div>
+            <div class="ticker-item">HKG: HSI // -0.12%</div>
+            <div class="ticker-item">NYC: S&P 500 // +1.02%</div>
+            <div class="ticker-item">GOLD ASSETS: $2,342.10</div>
+            <div class="ticker-item">BLOCKCHAIN LEDGER: VERIFIED</div>
+            <div class="ticker-item">SYSTEM STATUS: OPTIMAL</div>
+            <div class="ticker-item">LDN: FTSE 100 // +0.45%</div>
+            <div class="ticker-item">HKG: HSI // -0.12%</div>
+            <div class="ticker-item">NYC: S&P 500 // +1.02%</div>
+            <div class="ticker-item">GOLD ASSETS: $2,342.10</div>
+        </div>
+    </div>
+
+    <footer>
+        <div><p>© 2025 SAJURA INTERNATIONAL / THE APEX STRATEGY GROUP. UNREDACTED ACCESS ONLY.</p></div>
+        <div><p>SECURE TRANSMISSION / NODE-LINK-7 / HIGH-CAPITAL ORCHESTRATION</p></div>
+    </footer>
+
+    <script>
+        // 1. TERMINAL FEED SIMULATION
+        const terminal = document.getElementById('terminal-feed');
+        const logs = [
+            "> INITIALIZING GLOBAL NODE SCAN...",
+            "> DATA PACKETS RECEIVED FROM HONG KONG NODE [SECURED]",
+            "> ANALYZING CONSUMER GRAVITY IN DUBAI DESIGN DISTRICT...",
+            "> PREDICTIVE ALGORITHM YIELD: +14.2% OPTIMIZATION POTENTIAL",
+            "> SHIELDING BRAND ASSETS AGAINST MARKET VOLATILITY...",
+            "> ENCRYPTED UPLINK ESTABLISHED WITH ZURICH HQ...",
+            "> ARCH-AI MODEL V.4.2 RUNNING AT 98.4% EFFICIENCY",
+            "> ALERT: INFORMATION ASYMMETRY DETECTED IN NYC SECTOR 7",
+            "> CAPTURING TOPOGRAPHIC ADVANTAGE...",
+            "> DEPLOYING ASSET PROTECT PROTOCOL 9...",
+            "> QUANTUM COMMITS VERIFIED BY GENEVA LEDGER..."
+        ];
+        let logIndex = 0;
+        function addLog() {
+            const line = document.createElement('div');
+            line.style.marginBottom = '5px';
+            line.textContent = logs[logIndex % logs.length];
+            terminal.appendChild(line);
+            if (terminal.childNodes.length > 15) terminal.removeChild(terminal.firstChild);
+            logIndex++;
+            setTimeout(addLog, Math.random() * 2000 + 500);
+        }
+        addLog();
+
+        // 2. DECRYPT TEXT EFFECT
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        function decrypt(id) {
+            const el = document.getElementById(id);
+            const original = el.innerText;
+            let iteration = 0;
+            const interval = setInterval(() => {
+                el.innerText = original.split("").map((letter, index) => {
+                    if(index < iteration) return original[index];
+                    return letters[Math.floor(Math.random() * 26)];
+                }).join("");
+                if(iteration >= original.length) clearInterval(interval);
+                iteration += 1 / 3;
+            }, 30);
+        }
+        decrypt('decrypt-text');
+
+        // 3. WHATSAPP INTAKE
+        document.getElementById('wa-protocol-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const message = `*SAJURA | STRATEGIC INTAKE DOSSIER*%0A%0A*Entity:* ${document.getElementById('entity_name').value}%0A*Channel:* ${document.getElementById('secure_channel').value}%0A*Objective:* ${document.getElementById('objective').value}%0A%0A_Transmission secure._`;
+            window.open(`https://wa.me/923015262370?text=${message}`, '_blank');
+        });
+
+        // 4. WORLD CLOCKS
+        function updateClocks() {
+            const options = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+            document.getElementById('clock-ldn').innerText = new Date().toLocaleString("en-GB", { ...options, timeZone: "Europe/London" });
+            document.getElementById('clock-nyc').innerText = new Date().toLocaleString("en-GB", { ...options, timeZone: "America/New_York" });
+            document.getElementById('clock-hkg').innerText = new Date().toLocaleString("en-GB", { ...options, timeZone: "Asia/Hong_Kong" });
+        }
+        setInterval(updateClocks, 1000); updateClocks();
+
+        // 5. SCROLL PROGRESS & PARALLAX
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById("progress-bar").style.width = (winScroll / height) * 100 + "%";
+            
+            const nav = document.getElementById('navbar');
+            if (winScroll > 80) nav.classList.add('scrolled'); else nav.classList.remove('scrolled');
+        };
+
+        // 6. DATA COUNTER ANIMATION
+        const animateCounters = () => {
+            document.querySelectorAll('.data-value').forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const duration = 2000;
+                const startTime = performance.now();
+                const update = (now) => {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const current = (progress * target).toFixed(target % 1 === 0 ? 0 : 2);
+                    counter.innerText = (counter.getAttribute('data-prefix') || '') + current + (counter.getAttribute('data-suffix') || '');
+                    if (progress < 1) requestAnimationFrame(update);
+                };
+                requestAnimationFrame(update);
+            });
+        };
+
+        // 7. INTERSECTION OBSERVER
+        let countersTriggered = false;
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { 
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    if (entry.target.id === 'data-ledger-trigger' && !countersTriggered) {
+                        animateCounters(); countersTriggered = true;
+                    }
+                }
+            });
+        }, { threshold: 0.15 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        
+        // CUSTOM CURSOR LOGIC REMOVED
+    </script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sajura | System Topology & Global Node Network</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,600&family=Inter:wght@100;200;300;400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+      <link rel="stylesheet" href="responsive.css">
+    <style>
+        :root {
+            --cobalt: #05070a;
+            --slate: #0d121d;
+            --gold: #c5a059;
+            --gold-muted: #8e7341;
+            --gold-soft: rgba(197, 160, 89, 0.1);
+            --text: #f4f4f4;
+            --text-dim: #94a3b8;
+            --accent-green: #00ff88;
+            --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        /* CHANGED: Removed cursor:none to allow default system cursor */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--cobalt); color: var(--text); font-family: 'Inter', sans-serif; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+
+        /* Global Pointer cursor for interactive elements */
+        a, button, .layer-card, .logo-box, .partner-logo { cursor: pointer; }
+
+        .bg-grid { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: linear-gradient(rgba(179, 142, 68, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(179, 142, 68, 0.03) 1px, transparent 1px); background-size: 80px 80px; z-index: -1; }
+
+        /* --- NAVIGATION --- */
+        nav { position: fixed; top: 0; width: 100%; height: 100px; display: flex; align-items: center; justify-content: space-between; padding: 0 5%; z-index: 1000; background: rgba(5, 7, 10, 0.8); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(197, 160, 89, 0.1); transition: 0.5s var(--ease-out-expo); }
+        nav.scrolled { height: 70px; }
+        
+        .logo-box { display: flex; align-items: center; gap: 15px; text-decoration: none; }
+        .brand-logo-img {
+            height: 40px;
+            width: auto;
+            transition: 0.5s var(--ease-out-expo);
+            filter: drop-shadow(0 0 10px rgba(233, 230, 224, 0.705));
+        }
+        nav.scrolled .brand-logo-img { height: 30px; }
+        .logo-box:hover .brand-logo-img {
+            filter: drop-shadow(0 0 15px rgba(197, 160, 89, 0.5));
+            transform: scale(1.05);
+        }
+
+        .status-pulse { width: 6px; height: 6px; background: var(--accent-green); border-radius: 50%; box-shadow: 0 0 10px var(--accent-green); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+
+        .nav-item { text-decoration: none; color: var(--text-dim); font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase; margin-left: 40px; transition: 0.3s; }
+        .nav-item:hover { color: #fff; }
+
+        /* --- TOPOLOGY HEADER --- */
+        .topo-hero { height: 60vh; display: flex; flex-direction: column; justify-content: center; padding: 0 10%; position: relative; border-bottom: 1px solid rgba(197, 160, 89, 0.1); }
+        .section-tag { color: var(--gold); font-size: 0.7rem; letter-spacing: 5px; text-transform: uppercase; font-weight: 600; margin-bottom: 20px; display: block; }
+        .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 8vw, 6rem); font-style: italic; font-weight: 300; line-height: 0.9; }
+
+        /* --- THE NETWORK STACK --- */
+        .topology-container { padding: 100px 10%; display: grid; grid-template-columns: 1.2fr 1fr; gap: 80px; align-items: flex-start; }
+        
+        /* Map Visualization */
+        .viz-box { background: #020408; border: 1px solid rgba(197, 160, 89, 0.2); padding: 50px; position: sticky; top: 150px; }
+        .viz-meta { display: flex; justify-content: space-between; font-family: 'Space Mono'; font-size: 10px; color: var(--gold-muted); margin-bottom: 30px; border-bottom: 1px solid rgba(197, 160, 89, 0.1); padding-bottom: 15px; }
+        .network-svg { width: 100%; height: auto; }
+        .node { fill: var(--gold); }
+        .node-main { fill: var(--gold); filter: drop-shadow(0 0 10px var(--gold)); }
+        .link { stroke: var(--gold); stroke-width: 0.5; opacity: 0.2; stroke-dasharray: 4; animation: flow 10s linear infinite; }
+        @keyframes flow { 0% { stroke-dashoffset: 50; } 100% { stroke-dashoffset: 0; } }
+        .pulse-ring { fill: transparent; stroke: var(--gold); stroke-width: 0.3; animation: pulse-ring 4s infinite; transform-origin: center; }
+        @keyframes pulse-ring { 0% { r: 5; opacity: 0.8; } 100% { r: 40; opacity: 0; } }
+
+        /* Layer Descriptions */
+        .layer-stack { display: flex; flex-direction: column; gap: 40px; }
+        .layer-card { padding: 40px; background: rgba(255,255,255,0.01); border-left: 2px solid rgba(197, 160, 89, 0.1); transition: 0.5s; }
+        .layer-card:hover { background: rgba(197, 160, 89, 0.03); border-left-color: var(--gold); }
+        .layer-id { font-family: 'Space Mono'; font-size: 10px; color: var(--gold); margin-bottom: 20px; display: block; }
+        .layer-card h3 { font-family: 'Cormorant Garamond'; font-size: 2rem; font-weight: 300; margin-bottom: 15px; }
+        .layer-card p { font-size: 0.9rem; color: var(--text-dim); line-height: 1.8; font-weight: 300; }
+        .layer-stats { margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px; }
+        .stat-item { font-family: 'Space Mono'; font-size: 10px; color: var(--gold-muted); text-transform: uppercase; }
+
+        /* --- NEW: LOGO ALLIANCES SECTION --- */
+        .alliance-section { padding: 100px 10%; background: #080a0f; border-top: 1px solid rgba(197, 160, 89, 0.1); }
+        .alliance-grid { 
+            display: grid; 
+            grid-template-columns: repeat(5, 1fr); 
+            gap: 60px; 
+            align-items: center; 
+            margin-top: 50px;
+        }
+        .partner-logo { 
+            display: flex; 
+            justify-content: center; 
+            filter: grayscale(1) brightness(0.7); 
+            opacity: 0.4; 
+            transition: all 0.6s var(--ease-out-expo); 
+        }
+        .partner-logo:hover { 
+            filter: grayscale(0) brightness(1.2); 
+            opacity: 1; 
+            transform: translateY(-5px); 
+        }
+        .partner-logo svg { width: 120px; height: auto; }
+        .partner-logo img { max-width: 120px; height: auto; }
+
+        /* --- NODE REGISTRY TABLE --- */
+        .registry-section { padding: 100px 10%; border-top: 1px solid rgba(197, 160, 89, 0.1); }
+        .registry-table { width: 100%; border-collapse: collapse; margin-top: 50px; font-family: 'Space Mono'; font-size: 11px; }
+        .registry-table th { text-align: left; padding: 20px; color: var(--gold); border-bottom: 1px solid rgba(197, 160, 89, 0.2); text-transform: uppercase; letter-spacing: 2px; }
+        .registry-table td { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--text-dim); }
+        .status-online { color: var(--accent-green); }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: 1s var(--ease-out-expo); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        footer { padding: 60px 10%; border-top: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; font-size: 0.6rem; letter-spacing: 2px; color: var(--text-dim); }
+
+        @media (max-width: 1024px) { 
+            .topology-container, .alliance-grid { grid-template-columns: 1fr; } 
+            .viz-box { position: relative; top: 0; } 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+
+    <nav id="navbar">
+        <a href="index.html" class="logo-box">
+            <div class="status-pulse"></div>
+            <img src="sajura.png" alt="Sajura" class="brand-logo-img">
+        </a>
+        <div class="nav-menu">
+            <a href="index.html" class="nav-item">home</a>
+            <a href="intelligence.html" class="nav-item">Intelligence</a>
+            <a href="topology.html" class="nav-item">typology</a>
+            <a href="contact.html" class="nav-item">contact</a>
+        </div>
+    </nav>
+
+    <header class="topo-hero">
+        <span class="section-tag">Dossier // 03</span>
+        <h1 class="section-title">Global Topology <br>& Node Architecture.</h1>
+        <p style="margin-top: 40px; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; font-size: 0.7rem; font-weight: 300;">Mapping the gravitational centers of global capital.</p>
+    </header>
+
+    <section class="topology-container" id="layers">
+        <!-- Visual Terminal -->
+        <div class="viz-box reveal">
+            <div class="viz-meta">
+                <span>SYSTEM: R_ARCH_TOPOLOGY</span>
+                <span>COORD: 51.5074° N, 0.1278° W</span>
+            </div>
+            <svg class="network-svg" viewBox="0 0 500 400">
+                <!-- Core Node -->
+                <circle class="node-main" cx="250" cy="200" r="6" />
+                <circle class="pulse-ring" cx="250" cy="200" r="15" />
+                
+                <!-- Connections -->
+                <line class="link" x1="250" y1="200" x2="100" y2="100" />
+                <line class="link" x1="250" y1="200" x2="400" y2="80" />
+                <line class="link" x1="250" y1="200" x2="420" y2="300" />
+                <line class="link" x1="250" y1="200" x2="80" y2="320" />
+
+                <!-- Remote Nodes -->
+                <circle class="node" cx="100" cy="100" r="3" />
+                <circle class="node" cx="400" cy="80" r="3" />
+                <circle class="node" cx="420" cy="300" r="3" />
+                <circle class="node" cx="80" cy="320" r="3" />
+            </svg>
+            <div class="viz-meta" style="margin-top: 30px; border-bottom: none; border-top: 1px solid rgba(197, 160, 89, 0.1); padding-top: 15px;">
+                <span>ACTIVE_STREAMS: 1,402</span>
+                <span>INTEGRITY: 99.98%</span>
+            </div>
+        </div>
+
+        <!-- Layer Content -->
+        <div class="layer-stack">
+            <div class="layer-card reveal">
+                <span class="layer-id">L_01: GEOSPATIAL ANALYSIS</span>
+                <h3>Spatio-Temporal <br>Intelligence</h3>
+                <p>We process millions of data points representing micro-movements of ultra-high-net-worth individuals. By mapping the "Pulse of the City," we identify retail nodes 18 months before they reach maturity.</p>
+                <div class="layer-stats">
+                    <div class="stat-item">Precision: Sub-1m</div>
+                    <div class="stat-item">Data Frequency: 200Hz</div>
+                </div>
+            </div>
+
+            <div class="layer-card reveal">
+                <span class="layer-id">L_02: ASSET ARBITRAGE</span>
+                <h3>Algorithmic <br>Yield Structuring</h3>
+                <p>Retail is no longer about rent; it’s about arbitrage. Our systems calculate the delta between physical footprint cost and digital brand halo effect, ensuring your physical presence is a profit engine, not a liability.</p>
+                <div class="layer-stats">
+                    <div class="stat-item">Mean ROI Delta: +22%</div>
+                    <div class="stat-item">Risk Model: Alpha-9</div>
+                </div>
+            </div>
+
+            <div class="layer-card reveal">
+                <span class="layer-id">L_03: KINETIC EXECUTION</span>
+                <h3>Frictionless <br>Materialization</h3>
+                <p>The transition from data to physical space. Our automated procurement and design orchestration protocols bypass traditional construction delays, delivering high-spec flagship environments with surgical efficiency.</p>
+                <div class="layer-stats">
+                    <div class="stat-item">Uptime: 100%</div>
+                    <div class="stat-item">Protocol: Zero-Loss</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STRATEGIC ALLIANCES LOGO SECTION -->
+    <section class="alliance-section reveal">
+        <span class="section-tag">Network — Institutional Alliances</span>
+        <h2 class="section-title" style="font-size: 2rem;">Global Partnerships.</h2>
+        <div class="alliance-grid">
+            <div class="partner-logo">
+                <img src="sajura.png" alt="Sajura Partner">
+            </div>
+            <div class="partner-logo">
+                <svg viewBox="0 0 200 60" fill="currentColor"><text x="0" y="40" font-family="Space Mono" font-weight="800" font-size="28" letter-spacing="4">VALEX</text></svg>
+            </div>
+            <div class="partner-logo">
+                <svg viewBox="0 0 200 60" fill="currentColor"><circle cx="30" cy="30" r="20" fill="none" stroke="currentColor" stroke-width="2"/><text x="65" y="40" font-family="Space Mono" font-weight="800" font-size="28" letter-spacing="4">ORBIS</text></svg>
+            </div>
+            <div class="partner-logo">
+                <svg viewBox="0 0 200 60" fill="currentColor"><path d="M10 50L30 10l20 40z" fill="none" stroke="currentColor" stroke-width="2"/><text x="70" y="40" font-family="Space Mono" font-weight="800" font-size="28" letter-spacing="4">APEX</text></svg>
+            </div>
+            <div class="partner-logo">
+                <svg viewBox="0 0 200 60" fill="currentColor"><rect x="10" y="15" width="40" height="30" fill="none" stroke="currentColor" stroke-width="2"/><text x="70" y="40" font-family="Space Mono" font-weight="800" font-size="28" letter-spacing="4">FORUM</text></svg>
+            </div>
+        </div>
+    </section>
+
+    <section class="registry-section reveal" id="registry">
+        <span class="section-tag">Node Registry</span>
+        <h2 class="section-title" style="font-size: 3rem;">Global Active Nodes.</h2>
+        
+        <table class="registry-table">
+            <thead>
+                <tr>
+                    <th>Designation</th>
+                    <th>Jurisdiction</th>
+                    <th>Primary Function</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>NODE_001_LDN</td>
+                    <td>London, UK</td>
+                    <td>Capital Allocation & HQ</td>
+                    <td class="status-online">● OPERATIONAL</td>
+                </tr>
+                <tr>
+                    <td>NODE_007_NYC</td>
+                    <td>New York, USA</td>
+                    <td>Predictive Neural Mapping</td>
+                    <td class="status-online">● OPERATIONAL</td>
+                </tr>
+                <tr>
+                    <td>NODE_012_HKG</td>
+                    <td>Hong Kong, SAR</td>
+                    <td>Supply Chain Arbitrage</td>
+                    <td class="status-online">● OPERATIONAL</td>
+                </tr>
+                <tr>
+                    <td>NODE_044_DXB</td>
+                    <td>Dubai, UAE</td>
+                    <td>Luxury Asset Vaulting</td>
+                    <td class="status-online">● OPERATIONAL</td>
+                </tr>
+                <tr>
+                    <td>NODE_089_SIN</td>
+                    <td>Singapore</td>
+                    <td>Decision Latency Engine</td>
+                    <td class="status-online">● OPERATIONAL</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <footer>
+        <p>© 2025 SAJURA INTERNATIONAL</p>
+        <p>TOPOLOGY_TRANSCEIVER_ACTIVE // ENCRYPTED_CHANNEL_7</p>
+    </footer>
+
+    <script>
+        // SCROLL EFFECTS
+        window.onscroll = function() {
+            const nav = document.getElementById('navbar');
+            if (window.pageYOffset > 80) nav.classList.add('scrolled'); 
+            else nav.classList.remove('scrolled');
+        };
+
+        // REVEAL ANIMATIONS
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        
+        // CUSTOM CURSOR JS REMOVED
+    </script>
+</body>
+</html>
